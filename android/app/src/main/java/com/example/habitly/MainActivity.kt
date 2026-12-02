@@ -27,6 +27,7 @@ import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
 import java.io.File
 
 /**
@@ -271,14 +272,28 @@ class MainActivity : Activity() {
     /** Methods the web app can call as `window.AndroidBridge.*`. */
     private inner class AndroidBridge(private val activity: Activity) {
 
+        /**
+         * Replaces the full reminder set with a JSON array of
+         * `{id, title, hour, minute, daysMask}`. Returns how many were stored,
+         * or -1 if the payload could not be read.
+         */
         @JavascriptInterface
-        fun scheduleReminder(id: Int, title: String, hour: Int, minute: Int, daysMask: Int) {
-            ReminderScheduler.save(activity, Reminder(id, title, hour, minute, daysMask))
-        }
-
-        @JavascriptInterface
-        fun cancelReminder(id: Int) {
-            ReminderScheduler.remove(activity, id)
+        fun setReminders(json: String): Int = try {
+            val arr = JSONArray(json)
+            val reminders = (0 until arr.length()).map { i ->
+                val o = arr.getJSONObject(i)
+                Reminder(
+                    o.getInt("id"),
+                    o.optString("title", "Habit"),
+                    o.getInt("hour"),
+                    o.getInt("minute"),
+                    o.optInt("daysMask", 0)
+                )
+            }
+            ReminderScheduler.replaceAll(activity, reminders)
+            reminders.size
+        } catch (e: Exception) {
+            -1
         }
 
         @JavascriptInterface

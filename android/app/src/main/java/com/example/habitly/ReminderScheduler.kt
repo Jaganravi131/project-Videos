@@ -63,15 +63,15 @@ object ReminderScheduler {
         prefs(ctx).edit().putString(KEY_ITEMS, arr.toString()).apply()
     }
 
+    /** Drops every stored reminder, cancels its alarm, then stores the new set. */
     @Synchronized
-    fun save(ctx: Context, reminder: Reminder) {
-        persist(ctx, all(ctx).filterNot { it.id == reminder.id } + reminder)
-        schedule(ctx, reminder)
+    fun replaceAll(ctx: Context, reminders: List<Reminder>) {
+        all(ctx).forEach { cancelAlarm(ctx, it.id) }
+        persist(ctx, reminders)
+        reminders.forEach { schedule(ctx, it) }
     }
 
-    @Synchronized
-    fun remove(ctx: Context, id: Int) {
-        persist(ctx, all(ctx).filterNot { it.id == id })
+    private fun cancelAlarm(ctx: Context, id: Int) {
         val am = ctx.getSystemService(Context.ALARM_SERVICE) as AlarmManager
         val pi = pendingIntent(ctx, Reminder(id, "", 0, 0, 0))
         am.cancel(pi)
