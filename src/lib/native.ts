@@ -7,6 +7,14 @@ export interface AndroidBridge {
   setTheme(dark: boolean): void;
   toast(message: string): void;
   shareFile(fileName: string, mime: string, base64: string): boolean;
+  /** Ticks made with "Mark as done" on a notification: JSON `[{habitId, date}]`. Clears the queue. */
+  takePendingActions?(): string;
+  /** Posts a real test notification; false if notifications are blocked. */
+  testNotification?(): boolean;
+  canScheduleExactAlarms?(): boolean;
+  isBatteryUnrestricted?(): boolean;
+  openNotificationSettings?(): void;
+  openBatterySettings?(): void;
 }
 
 declare global {

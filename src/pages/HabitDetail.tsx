@@ -37,6 +37,7 @@ import {
   totalKept,
 } from '../lib/streaks';
 import { useTodayKey } from '../lib/useToday';
+import { useBackHandler } from '../lib/backStack';
 
 export default function HabitDetail() {
   const { id } = useParams<{ id: string }>();
@@ -48,6 +49,7 @@ export default function HabitDetail() {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [composer, setComposer] = useState<null | 'note' | 'photo'>(null);
   const [lightbox, setLightbox] = useState<string | null>(null);
+  useBackHandler(lightbox !== null, () => setLightbox(null));
 
   const habit = habits.find((h) => h.id === id);
   if (!habit) return <Navigate to="/" replace />;

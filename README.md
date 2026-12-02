@@ -25,7 +25,7 @@ rings. It does not use that app's code, name, or logo.
 | Habit page | Colour-tinted header with current streak, best streak and efficiency; Done / Add Note / photo buttons; 16-week calendar; timeline of notes and photos; edit, archive, delete |
 | Journal | Timeline of entries with text, photos (compressed on the device) and voice notes; link entries to a habit; filter by habit |
 | Stats | Today's progress, perfect days in the last 30, total check-ins, 7-day chart, per-habit rates |
-| Reminders | Per-habit daily reminder time. On Android, real alarms that fire when the app is closed and survive a reboot. In the browser, while the tab is open |
+| Reminders | Per-habit reminder time. On Android: exact alarms that fire when the app is closed, stay quiet once the habit is done (or the weekly target is met), have a **Mark as done** button, open the habit when tapped, and survive reboots, updates and time-zone changes. In the browser: while the tab is open |
 | Themes | Light, dark, or follow the system |
 | Backup | Export / import a JSON file (includes photos and audio), merge or replace on import, automatic daily snapshots on the device (last 3 kept) |
 
@@ -51,7 +51,7 @@ npm run build
 npm run serve        # http://localhost:4173
 ```
 
-Other commands: `npm test` (46 unit and UI tests), `npm run typecheck`.
+Other commands: `npm test` (59 unit and UI tests), `npm run typecheck`.
 
 ## Install on Android
 
@@ -62,6 +62,9 @@ automatically by GitHub Actions whenever the app changes on this branch.
 2. Open it. Android asks you to allow installs from that source (your browser or file manager): allow it.
 3. Tap **Install**. Play Protect may warn about an unknown developer; choose **Install anyway**.
 4. Open Habitly and allow notifications when asked so reminders can fire.
+5. In **Settings → Reminders**, tap **Send a test**. On Xiaomi/Redmi, Oppo/Realme, Vivo, OnePlus or
+   Samsung phones, also tap **Open battery settings** and set Habitly to *Unrestricted*, or the
+   phone's battery saver may hold reminders back.
 
 Requires Android 7.0 (API 24) or newer. The APK is signed with a debug key, so to update it later
 you install the new APK over the old one; if Android refuses, uninstall first (export a backup first).

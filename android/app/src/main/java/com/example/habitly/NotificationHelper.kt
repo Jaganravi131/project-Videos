@@ -6,6 +6,7 @@ import android.app.NotificationManager
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 
 object NotificationHelper {
@@ -26,8 +27,11 @@ object NotificationHelper {
         manager.createNotificationChannel(channel)
     }
 
-    fun canPost(context: Context): Boolean =
-        Build.VERSION.SDK_INT < 33 ||
+    /** Runtime permission (Android 13+) and the app's system notification switch. */
+    fun canPost(context: Context): Boolean {
+        val permitted = Build.VERSION.SDK_INT < 33 ||
             ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) ==
             PackageManager.PERMISSION_GRANTED
+        return permitted && NotificationManagerCompat.from(context).areNotificationsEnabled()
+    }
 }

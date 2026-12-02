@@ -1,7 +1,7 @@
-import { render, screen, waitFor, within } from '@testing-library/react';
+import { act, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { MemoryRouter } from 'react-router-dom';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import App, { AppProviders } from '../App';
 import * as db from '../lib/db';
 
@@ -271,5 +271,60 @@ describe('TickOff-style home', () => {
 
     expect(await screen.findByRole('button', { name: /, today: 0 of 1 done$/ })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Today, \d{1,2}(st|nd|rd|th) [A-Z][a-z]{2}$/);
+  });
+});
+
+describe('Android notifications', () => {
+  afterEach(() => {
+    delete window.AndroidBridge;
+  });
+
+  it('applies "Mark as done" presses from notifications and silences that reminder', async () => {
+    await readySettings();
+    await db.putHabit({ ...READ, reminder: '21:30' });
+    const today = new Date();
+    const key = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
+    let queue = JSON.stringify([{ habitId: 'read', date: key }]);
+    const setReminders = vi.fn((_json: string) => 1);
+    window.AndroidBridge = {
+      setReminders,
+      requestNotificationPermission: vi.fn(),
+      hasNotificationPermission: () => true,
+      setTheme: vi.fn(),
+      toast: vi.fn(),
+      shareFile: () => true,
+      takePendingActions: () => {
+        const out = queue;
+        queue = '[]';
+        return out;
+      },
+    };
+    renderApp();
+
+    await waitFor(() => expect(screen.getByRole('button', { name: 'Mark Read as not done' })).toBeInTheDocument());
+    expect((await db.loadAll()).logs).toMatchObject([{ habitId: 'read', date: key, value: 1 }]);
+    await waitFor(() => {
+      const last = JSON.parse(setReminders.mock.calls[setReminders.mock.calls.length - 1][0]);
+      expect(last).toMatchObject([{ habitId: 'read', skipUntil: key }]);
+    });
+  });
+});
+
+describe('back button', () => {
+  it('closes the open dialog first, and reports when nothing is open', async () => {
+    const user = userEvent.setup();
+    await readySettings();
+    renderApp();
+
+    await user.click((await screen.findAllByRole('button', { name: 'New habit' }))[0]);
+    expect(screen.getByRole('dialog', { name: 'New habit' })).toBeInTheDocument();
+
+    let handled = false;
+    act(() => {
+      handled = window.habitlyHandleBack!();
+    });
+    expect(handled).toBe(true);
+    await waitFor(() => expect(screen.queryByRole('dialog', { name: 'New habit' })).not.toBeInTheDocument());
+    expect(window.habitlyHandleBack!()).toBe(false);
   });
 });

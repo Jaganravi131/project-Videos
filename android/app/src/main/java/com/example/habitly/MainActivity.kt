@@ -10,6 +10,8 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.PowerManager
+import android.provider.Settings
 import android.provider.MediaStore
 import android.view.View
 import android.webkit.JavascriptInterface
@@ -24,10 +26,13 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Toast
 import androidx.core.app.ActivityCompat
+import androidx.core.app.NotificationCompat
+import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.webkit.WebViewAssetLoader
 import org.json.JSONArray
+import org.json.JSONObject
 import java.io.File
 
 /**
@@ -95,15 +100,49 @@ class MainActivity : Activity() {
         })
 
         applyStatusBar(isDarkTheme(this))
-        webView.loadUrl(START_URL)
+        val habit = intent?.getStringExtra(EXTRA_OPEN_HABIT)
+        webView.loadUrl(if (habit.isNullOrEmpty()) START_URL else "$START_URL#/habit/${Uri.encode(habit)}")
     }
 
+    /** A notification was tapped while the app was already running. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        val habit = intent.getStringExtra(EXTRA_OPEN_HABIT)
+        if (!habit.isNullOrEmpty() && ::webView.isInitialized) {
+            webView.evaluateJavascript(
+                "location.hash = '#/habit/' + encodeURIComponent(${JSONObject.quote(habit)})",
+                null
+            )
+        }
+    }
+
+    /** Lets the page pick up ticks made from notifications while it was in the background. */
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) {
+            webView.evaluateJavascript("window.dispatchEvent(new Event('habitly:resume'))", null)
+        }
+    }
+
+    /**
+     * Back closes the top dialog or photo viewer first (the page reports whether
+     * it handled it), then goes back a screen, then leaves the app.
+     */
     @Suppress("DEPRECATION")
     override fun onBackPressed() {
-        if (::webView.isInitialized && webView.canGoBack()) {
-            webView.goBack()
-        } else {
+        if (!::webView.isInitialized) {
             super.onBackPressed()
+            return
+        }
+        webView.evaluateJavascript(
+            "(window.habitlyHandleBack && window.habitlyHandleBack()) ? 'handled' : 'no'"
+        ) { result ->
+            when {
+                result == "\"handled\"" -> Unit
+                webView.canGoBack() -> webView.goBack()
+                else -> super@MainActivity.onBackPressed()
+            }
         }
     }
 
@@ -127,7 +166,8 @@ class MainActivity : Activity() {
         val mime = when {
             wantsImage -> "image/*"
             accept.any { it.startsWith("audio/") } -> "audio/*"
-            accept.isNotEmpty() -> accept.first()
+            // Many file managers label .json files as text/plain or octet-stream,
+            // so a strict MIME filter would grey out backups. The app validates the file.
             else -> "*/*"
         }
 
@@ -280,20 +320,60 @@ class MainActivity : Activity() {
         @JavascriptInterface
         fun setReminders(json: String): Int = try {
             val arr = JSONArray(json)
-            val reminders = (0 until arr.length()).map { i ->
-                val o = arr.getJSONObject(i)
-                Reminder(
-                    o.getInt("id"),
-                    o.optString("title", "Habit"),
-                    o.getInt("hour"),
-                    o.getInt("minute"),
-                    o.optInt("daysMask", 0)
-                )
-            }
+            val reminders = (0 until arr.length()).map { i -> Reminder.fromJson(arr.getJSONObject(i)) }
             ReminderScheduler.replaceAll(activity, reminders)
             reminders.size
         } catch (e: Exception) {
             -1
+        }
+
+        /** Ticks made with "Mark as done" on a notification, as JSON `[{habitId, date}]`; clears the queue. */
+        @JavascriptInterface
+        fun takePendingActions(): String = ReminderScheduler.takePending(activity)
+
+        @JavascriptInterface
+        fun canScheduleExactAlarms(): Boolean = ReminderScheduler.canScheduleExact(activity)
+
+        /** True when battery optimisation will not delay or drop reminders. */
+        @JavascriptInterface
+        fun isBatteryUnrestricted(): Boolean {
+            val pm = activity.getSystemService(Context.POWER_SERVICE) as PowerManager
+            return pm.isIgnoringBatteryOptimizations(activity.packageName)
+        }
+
+        @JavascriptInterface
+        fun openNotificationSettings() {
+            activity.runOnUiThread {
+                val intent = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                    Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName)
+                } else {
+                    appDetailsIntent()
+                }
+                openSettings(intent)
+            }
+        }
+
+        @JavascriptInterface
+        fun openBatterySettings() {
+            activity.runOnUiThread { openSettings(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) }
+        }
+
+        private fun appDetailsIntent() = Intent(
+            Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+            Uri.fromParts("package", activity.packageName, null)
+        )
+
+        private fun openSettings(intent: Intent) {
+            try {
+                activity.startActivity(intent)
+            } catch (e: ActivityNotFoundException) {
+                try {
+                    activity.startActivity(appDetailsIntent())
+                } catch (e2: ActivityNotFoundException) {
+                    Toast.makeText(activity, "Could not open settings", Toast.LENGTH_SHORT).show()
+                }
+            }
         }
 
         @JavascriptInterface
@@ -311,6 +391,27 @@ class MainActivity : Activity() {
 
         @JavascriptInterface
         fun hasNotificationPermission(): Boolean = NotificationHelper.canPost(activity)
+
+        /** Posts a real notification so the user can check the whole path. */
+        @JavascriptInterface
+        fun testNotification(): Boolean {
+            if (!NotificationHelper.canPost(activity)) return false
+            NotificationHelper.ensureChannel(activity)
+            val notification = NotificationCompat.Builder(activity, NotificationHelper.CHANNEL_ID)
+                .setSmallIcon(R.drawable.ic_notification)
+                .setColor(0xFFFFD60A.toInt())
+                .setContentTitle("Habitly")
+                .setContentText("Notifications are working. Reminders will look like this.")
+                .setPriority(NotificationCompat.PRIORITY_HIGH)
+                .setAutoCancel(true)
+                .build()
+            return try {
+                NotificationManagerCompat.from(activity).notify(TEST_NOTIFICATION_ID, notification)
+                true
+            } catch (e: SecurityException) {
+                false
+            }
+        }
 
         @JavascriptInterface
         fun setTheme(dark: Boolean) {
@@ -356,9 +457,11 @@ class MainActivity : Activity() {
 
     companion object {
         const val START_URL = "https://appassets.androidplatform.net/www/index.html"
+        const val EXTRA_OPEN_HABIT = "openHabit"
         private const val REQ_FILE = 1001
         private const val REQ_AUDIO = 1002
         private const val REQ_NOTIF = 1003
+        private const val TEST_NOTIFICATION_ID = 1
         private const val PREFS = "habitly_ui"
         private const val KEY_DARK = "dark"
 

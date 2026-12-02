@@ -5,11 +5,11 @@ import { ConfirmDialog, Modal } from '../components/Modal';
 import { useToast } from '../components/Toast';
 import { exportBackup, parseBackup, saveAutoBackup, type BackupFile } from '../lib/backup';
 import { getBackup, listBackups, type BackupRecord } from '../lib/db';
-import { isNative } from '../lib/native';
+import { bridge, isNative } from '../lib/native';
 import {
   notificationPermission,
   requestNotificationPermission,
-  showNotification,
+  sendTestNotification,
   type PermissionState,
 } from '../lib/notifications';
 import { useStore } from '../lib/store';
@@ -31,6 +31,17 @@ const WEEKS: Array<{ value: 0 | 1; label: string }> = [
   { value: 1, label: 'Monday' },
   { value: 0, label: 'Sunday' },
 ];
+
+/** Android only: whether battery optimisation is off for Habitly; null when unknown. */
+function readBattery(): boolean | null {
+  const b = bridge();
+  if (!b || typeof b.isBatteryUnrestricted !== 'function') return null;
+  try {
+    return b.isBatteryUnrestricted();
+  } catch {
+    return null;
+  }
+}
 
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
@@ -79,6 +90,7 @@ export default function SettingsPage() {
   const { push } = useToast();
 
   const [permission, setPermission] = useState<PermissionState>(() => notificationPermission());
+  const [battery, setBattery] = useState<boolean | null>(() => readBattery());
   const [backups, setBackups] = useState<BackupRecord[]>([]);
   const [pendingImport, setPendingImport] = useState<BackupFile | null>(null);
   const [restoreTarget, setRestoreTarget] = useState<BackupRecord | null>(null);
@@ -98,11 +110,19 @@ export default function SettingsPage() {
     void refreshBackups();
   }, [refreshBackups]);
 
-  // The Android shell answers the permission request with this event.
+  // The Android shell answers the permission request with this event, and the
+  // user may change settings in the system screens we open, so re-read on return.
   useEffect(() => {
-    const handler = () => setPermission(notificationPermission());
+    const handler = () => {
+      setPermission(notificationPermission());
+      setBattery(readBattery());
+    };
     window.addEventListener('habitly:notification-permission', handler);
-    return () => window.removeEventListener('habitly:notification-permission', handler);
+    window.addEventListener('habitly:resume', handler);
+    return () => {
+      window.removeEventListener('habitly:notification-permission', handler);
+      window.removeEventListener('habitly:resume', handler);
+    };
   }, []);
 
   const allowNotifications = async () => {
@@ -110,7 +130,8 @@ export default function SettingsPage() {
   };
 
   const testNotification = () => {
-    const ok = showNotification('Habitly', 'Notifications are working.');
+    const ok = sendTestNotification();
+    setPermission(notificationPermission());
     push(ok ? 'Test notification sent' : 'Notifications are not allowed', ok ? 'success' : 'error');
   };
 
@@ -249,10 +270,31 @@ export default function SettingsPage() {
               Allow notifications
             </button>
           )}
+          {isNative() && permission === 'denied' && bridge()?.openNotificationSettings && (
+            <button type="button" className="btn-secondary" onClick={() => bridge()?.openNotificationSettings?.()}>
+              Open notification settings
+            </button>
+          )}
           <button type="button" className="btn-secondary" onClick={testNotification}>
             Send a test
           </button>
         </div>
+        {isNative() && battery === false && (
+          <div className="rounded-xl bg-brand-400/15 p-3.5">
+            <p className="text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+              Battery saving can delay or block reminders, especially on Xiaomi, Redmi, Oppo, Realme,
+              Vivo, OnePlus and Samsung phones. Set Habitly to <strong>Unrestricted</strong> / “Don’t
+              optimise” so reminders arrive on time.
+            </p>
+            <button
+              type="button"
+              className="btn-primary mt-2.5 py-2 text-xs"
+              onClick={() => bridge()?.openBatterySettings?.()}
+            >
+              Open battery settings
+            </button>
+          </div>
+        )}
       </section>
 
       <section className="card space-y-4 p-5">

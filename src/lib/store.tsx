@@ -14,8 +14,9 @@ import { applyBackup, saveAutoBackup, type BackupFile } from './backup';
 import { todayKey } from './date';
 import * as db from './db';
 import { uid } from './id';
-import { startWebReminders, syncNativeReminders } from './reminders';
-import { logId, type LogMap } from './streaks';
+import { startWebReminders, syncNativeReminders, takePendingActions } from './reminders';
+import { isDone, logId, type LogMap } from './streaks';
+import { useTodayKey } from './useToday';
 
 export interface NewMedia {
   kind: 'photo' | 'audio';
@@ -106,11 +107,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
 
   const logs = useMemo<LogMap>(() => new Map(logList.map((l) => [l.id, l])), [logList]);
 
-  // Keep the Android alarms in step with the habit list.
+  const today = useTodayKey();
+
+  // Keep the Android alarms in step with the habits and today's progress, so a
+  // reminder stays quiet once its habit is done. Skipped if storage failed to
+  // load, which would otherwise cancel every alarm.
   useEffect(() => {
-    if (!ready) return;
-    syncNativeReminders(habits);
-  }, [ready, habits]);
+    if (!ready || error) return;
+    syncNativeReminders(habits, logs, today);
+  }, [ready, error, habits, logs, today]);
 
   // In-app reminders for the web version.
   const latest = useRef({ habits, logs });
@@ -193,6 +198,41 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     },
     []
   );
+
+  // Apply "Mark as done" presses from Android notifications: on start, and
+  // whenever the app comes back to the foreground.
+  const habitsRef = useRef(habits);
+  habitsRef.current = habits;
+  useEffect(() => {
+    if (!ready || error) return;
+    let busy = false;
+    const apply = async () => {
+      if (busy) return;
+      busy = true;
+      try {
+        for (const { habitId, date } of takePendingActions()) {
+          const habit = habitsRef.current.find((h) => h.id === habitId);
+          if (!habit || habit.type === 'quit') continue;
+          const current = await db.getLog(logId(habitId, date));
+          if (isDone(habit, current)) continue;
+          const target = habit.type === 'count' ? Math.max(1, habit.target) : 1;
+          await setLogValue(habitId, date, target, current?.note ?? '');
+        }
+      } finally {
+        busy = false;
+      }
+    };
+    void apply();
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') void apply();
+    };
+    window.addEventListener('habitly:resume', apply);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      window.removeEventListener('habitly:resume', apply);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [ready, error, setLogValue]);
 
   // These three read the stored value first, so two quick taps both count.
   const toggleDone = useCallback(

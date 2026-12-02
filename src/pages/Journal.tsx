@@ -9,6 +9,7 @@ import { useStore } from '../lib/store';
 import { useTodayKey } from '../lib/useToday';
 import type { JournalEntry } from '../types';
 import { HabitIcon, textPrefix } from '../lib/icons';
+import { useBackHandler } from '../lib/backStack';
 
 export default function Journal() {
   const { entries, habits, deleteEntry } = useStore();
@@ -17,6 +18,7 @@ export default function Journal() {
   const [editing, setEditing] = useState<JournalEntry | null>(null);
   const [filter, setFilter] = useState('all');
   const [lightbox, setLightbox] = useState<string | null>(null);
+  useBackHandler(lightbox !== null, () => setLightbox(null));
   const [deleting, setDeleting] = useState<JournalEntry | null>(null);
 
   const habitById = useMemo(() => new Map(habits.map((h) => [h.id, h])), [habits]);

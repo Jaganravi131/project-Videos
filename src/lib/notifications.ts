@@ -55,3 +55,16 @@ export function showNotification(title: string, body: string): boolean {
     return false;
   }
 }
+
+/** "Send a test" in Settings: a real system notification on Android and in the browser. */
+export function sendTestNotification(): boolean {
+  const b = bridge();
+  if (b && typeof b.testNotification === 'function') {
+    try {
+      return b.testNotification();
+    } catch {
+      return false;
+    }
+  }
+  return showNotification('Habitly', 'Notifications are working. Reminders will look like this.');
+}
