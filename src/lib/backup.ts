@@ -11,7 +11,8 @@ import type {
   TimeOfDay,
   Weekday,
 } from '../types';
-import { COLORS } from './colors';
+import { COLORS, DEFAULT_COLOR } from './colors';
+import { DEFAULT_ICON } from './icons';
 import { isValidKey, todayKey } from './date';
 import * as db from './db';
 import { bridge } from './native';
@@ -122,8 +123,8 @@ function sanitizeHabit(x: unknown): Habit | null {
   return {
     id: x.id,
     name: x.name.slice(0, 80),
-    emoji: typeof x.emoji === 'string' && x.emoji ? x.emoji : '✅',
-    color: typeof x.color === 'string' && x.color in COLORS ? (x.color as ColorKey) : 'violet',
+    emoji: typeof x.emoji === 'string' && x.emoji ? x.emoji : DEFAULT_ICON,
+    color: typeof x.color === 'string' && x.color in COLORS ? (x.color as ColorKey) : DEFAULT_COLOR,
     type,
     target: Number.isFinite(target) ? Math.max(1, Math.round(target)) : 1,
     unit: typeof x.unit === 'string' ? x.unit.slice(0, 24) : '',

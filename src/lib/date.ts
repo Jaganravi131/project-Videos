@@ -69,6 +69,18 @@ export function formatLong(key: string): string {
   });
 }
 
+function ordinal(n: number): string {
+  const rem100 = n % 100;
+  if (rem100 >= 11 && rem100 <= 13) return `${n}th`;
+  return `${n}${['th', 'st', 'nd', 'rd'][n % 10] ?? 'th'}`;
+}
+
+/** "2nd Dec" */
+export function formatDayMonth(key: string): string {
+  const d = parseKey(key);
+  return `${ordinal(d.getDate())} ${d.toLocaleDateString('en', { month: 'short' })}`;
+}
+
 export function formatShort(key: string): string {
   return parseKey(key).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }

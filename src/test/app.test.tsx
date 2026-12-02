@@ -55,14 +55,14 @@ describe('tracking', () => {
     await user.click(screen.getByRole('button', { name: 'Create habit' }));
 
     expect(await screen.findByText('Stretch')).toBeInTheDocument();
-    expect(screen.getByText('0 days')).toBeInTheDocument();
+    expect(screen.getByText(/Streak: 0 days/)).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Mark Stretch as done' }));
-    await waitFor(() => expect(screen.getByText('1 day')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Streak: 1 day$/)).toBeInTheDocument());
     expect(screen.getByRole('button', { name: 'Mark Stretch as not done' })).toBeInTheDocument();
 
     await user.click(screen.getByRole('button', { name: 'Mark Stretch as not done' }));
-    await waitFor(() => expect(screen.getByText('0 days')).toBeInTheDocument());
+    await waitFor(() => expect(screen.getByText(/Streak: 0 days/)).toBeInTheDocument());
   });
 
   it('steps a count habit towards its target', async () => {
@@ -91,7 +91,7 @@ describe('tracking', () => {
     await user.click(screen.getByRole('button', { name: 'Increase Water' }));
     await user.click(screen.getByRole('button', { name: 'Increase Water' }));
     await waitFor(() => expect(screen.getByText('3/3')).toBeInTheDocument());
-    expect(screen.getByText('1 day')).toBeInTheDocument();
+    expect(screen.getByText(/Streak: 1 day$/)).toBeInTheDocument();
   });
 
   it('opens the habit detail page', async () => {
@@ -175,7 +175,7 @@ describe('settings', () => {
     });
     renderApp();
 
-    await user.click(await screen.findByRole('button', { name: 'List' }));
+    await user.click(await screen.findByRole('button', { name: 'Switch to list view' }));
     expect(await screen.findByRole('button', { name: 'Previous week' })).toBeInTheDocument();
     expect((await db.loadAll()).settings.homeView).toBe('list');
   });
@@ -214,5 +214,62 @@ describe('archiving', () => {
     await user.click(screen.getByRole('link', { name: /Read/ }));
     await user.click(await screen.findByRole('button', { name: 'Restore habit' }));
     await waitFor(() => expect(screen.queryByText(/This habit is archived/)).not.toBeInTheDocument());
+  });
+});
+
+const READ = {
+  id: 'read',
+  name: 'Read',
+  emoji: 'icon:book',
+  color: 'orange' as const,
+  type: 'simple' as const,
+  target: 1,
+  unit: '',
+  frequency: { kind: 'daily' as const },
+  timeOfDay: 'evening' as const,
+  reminder: null,
+  notes: '',
+  createdAt: '2026-01-01',
+  archived: false,
+  order: 0,
+};
+
+describe('TickOff-style home', () => {
+  it('logs a day from the list-view grid', async () => {
+    const user = userEvent.setup();
+    await db.putSettings({ ...db.DEFAULT_SETTINGS, onboardingDone: true, lastBackupAt: Date.now(), homeView: 'list' });
+    await db.putHabit(READ);
+    renderApp();
+
+    const cells = await screen.findAllByRole('button', { name: /^Read, .*: not done$/ });
+    expect(cells).toHaveLength(7);
+    await user.click(cells[cells.length - 1]);
+    await waitFor(() => expect(screen.getAllByRole('button', { name: /^Read, .*: done$/ })).toHaveLength(1));
+    expect((await db.loadAll()).logs).toHaveLength(1);
+  });
+
+  it('opens a note for the habit from its card', async () => {
+    const user = userEvent.setup();
+    await readySettings();
+    await db.putHabit(READ);
+    renderApp();
+
+    await user.click(await screen.findByRole('button', { name: 'Add a note for Read' }));
+    await user.type(screen.getByLabelText('What happened?'), 'Finished chapter 3.');
+    await user.click(screen.getByRole('button', { name: 'Save entry' }));
+
+    await waitFor(async () => {
+      const { entries } = await db.loadAll();
+      expect(entries).toMatchObject([{ habitId: 'read', text: 'Finished chapter 3.' }]);
+    });
+  });
+
+  it('shows the week as progress rings', async () => {
+    await readySettings();
+    await db.putHabit(READ);
+    renderApp();
+
+    expect(await screen.findByRole('button', { name: /, today: 0 of 1 done$/ })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent(/^Today, \d{1,2}(st|nd|rd|th) [A-Z][a-z]{2}$/);
   });
 });

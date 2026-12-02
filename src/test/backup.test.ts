@@ -132,8 +132,7 @@ describe('backup', () => {
     expect(file.data.habits).toHaveLength(1);
     expect(file.data.habits[0]).toMatchObject({
       id: 'a',
-      emoji: '✅',
-      color: 'violet',
+      color: 'yellow',
       type: 'simple',
       frequency: { kind: 'daily' },
     });

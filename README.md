@@ -4,8 +4,15 @@ A habit tracker with streaks, a journal with photos and voice notes, reminders, 
 It runs in the browser on your computer and as an Android app (APK) on your phone. All data stays on
 the device; there is no account and nothing is uploaded.
 
-Habitly is an original app modelled on the feature set of *Habit Tracker – TickOff*. It does not use
-that app's code, name, or artwork.
+Habitly is an original app modelled on the feature set and visual style of *Habit Tracker – TickOff*:
+true-black dark mode, a yellow accent, bold habit colours, year-long streak grids and weekday progress
+rings. It does not use that app's code, name, or logo.
+
+<p>
+  <img src="docs/screenshots/home-dark.png" width="240" alt="Streak view in dark mode">
+  <img src="docs/screenshots/list-light.png" width="240" alt="List view in light mode">
+  <img src="docs/screenshots/detail-dark.png" width="240" alt="Habit page">
+</p>
 
 ## Features
 
@@ -13,8 +20,9 @@ that app's code, name, or artwork.
 | --- | --- |
 | Habits | Simple (done / not done), count (e.g. 8 glasses, with a target and unit), and quit habits (count clean days, log slips) |
 | Schedules | Every day, chosen weekdays, or N times a week; morning / afternoon / evening / anytime groups |
-| Home screen | **Streak view** (cards with current and best streak and the last 7 days) or **List view** (compact rows with a week strip to log past days) |
-| Habit detail | Current and best streak, 30-day completion rate, total days kept, 16-week heatmap, linked journal entries, edit, archive, delete |
+| Home screen | **Streak view**: weekday progress rings, then a card per habit with its streak, a note button, a round tick and a months-long grid of kept days. **List view**: habit names down the side and a coloured square per day; tap a square to log that day |
+| Look | Light or true-black dark theme, yellow accent, 14 habit colours, 60+ line icons (or any emoji), Fira Sans |
+| Habit page | Colour-tinted header with current streak, best streak and efficiency; Done / Add Note / photo buttons; 16-week calendar; timeline of notes and photos; edit, archive, delete |
 | Journal | Timeline of entries with text, photos (compressed on the device) and voice notes; link entries to a habit; filter by habit |
 | Stats | Today's progress, perfect days in the last 30, total check-ins, 7-day chart, per-habit rates |
 | Reminders | Per-habit daily reminder time. On Android, real alarms that fire when the app is closed and survive a reboot. In the browser, while the tab is open |
@@ -43,7 +51,7 @@ npm run build
 npm run serve        # http://localhost:4173
 ```
 
-Other commands: `npm test` (42 unit and UI tests), `npm run typecheck`.
+Other commands: `npm test` (46 unit and UI tests), `npm run typecheck`.
 
 ## Install on Android
 

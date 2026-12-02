@@ -8,6 +8,7 @@ import { relativeDayLabel } from '../lib/date';
 import { useStore } from '../lib/store';
 import { useTodayKey } from '../lib/useToday';
 import type { JournalEntry } from '../types';
+import { HabitIcon, textPrefix } from '../lib/icons';
 
 export default function Journal() {
   const { entries, habits, deleteEntry } = useStore();
@@ -46,7 +47,7 @@ export default function Journal() {
       <header className="flex items-start justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight">Journal</h1>
-          <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+          <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
             Notes, photos and voice memos from your journey.
           </p>
         </div>
@@ -70,7 +71,7 @@ export default function Journal() {
             <option value="all">All entries</option>
             {habits.map((h) => (
               <option key={h.id} value={h.id}>
-                {h.emoji} {h.name}
+                {textPrefix(h.emoji)}{h.name}
               </option>
             ))}
           </select>
@@ -79,9 +80,9 @@ export default function Journal() {
 
       {groups.length === 0 ? (
         <div className="card flex flex-col items-center gap-3 px-6 py-12 text-center">
-          <BookOpen className="h-9 w-9 text-slate-300 dark:text-slate-600" aria-hidden="true" />
+          <BookOpen className="h-9 w-9 text-neutral-300 dark:text-neutral-600" aria-hidden="true" />
           <h2 className="text-base font-semibold">Nothing logged yet</h2>
-          <p className="max-w-sm text-sm text-slate-500 dark:text-slate-400">
+          <p className="max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
             Add a note, a photo or a voice memo. Entries appear here as a timeline.
           </p>
           <button type="button" className="btn-primary" onClick={openNew}>
@@ -93,24 +94,24 @@ export default function Journal() {
         <div className="space-y-6">
           {groups.map(([date, items]) => (
             <section key={date}>
-              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-slate-400">
+              <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-400">
                 {relativeDayLabel(date, today)}
               </h2>
               <div className="space-y-3">
                 {items.map((entry) => {
                   const habit = entry.habitId ? habitById.get(entry.habitId) : undefined;
-                  const color = habit ? colorHex(habit.color) : '#64748b';
+                  const color = habit ? colorHex(habit.color) : '#9E9E9E';
                   return (
                     <article key={entry.id} className="card p-4">
                       <div className="flex items-center justify-between gap-2">
-                        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-slate-400">
+                        <div className="flex min-w-0 flex-wrap items-center gap-2 text-xs text-neutral-400">
                           <span className="font-medium tabular-nums">{entry.time}</span>
                           {habit && (
                             <span
                               className="chip"
                               style={{ backgroundColor: withAlpha(color, 0.14), color }}
                             >
-                              <span aria-hidden="true">{habit.emoji}</span>
+                              <HabitIcon value={habit.emoji} size={13} />
                               {habit.name}
                             </span>
                           )}
@@ -120,7 +121,7 @@ export default function Journal() {
                             type="button"
                             onClick={() => openEdit(entry)}
                             aria-label="Edit entry"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600 dark:hover:bg-ink-700"
+                            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-ink-700"
                           >
                             <Pencil className="h-4 w-4" />
                           </button>
@@ -128,14 +129,14 @@ export default function Journal() {
                             type="button"
                             onClick={() => setDeleting(entry)}
                             aria-label="Delete entry"
-                            className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-rose-600 dark:hover:bg-ink-700"
+                            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-rose-600 dark:hover:bg-ink-700"
                           >
                             <Trash2 className="h-4 w-4" />
                           </button>
                         </div>
                       </div>
                       {entry.text && (
-                        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-slate-700 dark:text-slate-200">
+                        <p className="mt-2 whitespace-pre-wrap text-sm leading-relaxed text-neutral-700 dark:text-neutral-200">
                           {entry.text}
                         </p>
                       )}
@@ -153,7 +154,7 @@ export default function Journal() {
         type="button"
         onClick={openNew}
         aria-label="New entry"
-        className="fixed bottom-20 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-brand-600 text-white shadow-lg transition hover:bg-brand-700 active:scale-95 md:hidden"
+        className="fixed bottom-24 right-4 z-20 flex h-14 w-14 items-center justify-center rounded-full bg-brand-400 text-black shadow-lg transition hover:bg-brand-500 active:scale-95 md:hidden"
       >
         <Plus className="h-6 w-6" />
       </button>

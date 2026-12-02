@@ -2,13 +2,18 @@
 export type Weekday = 0 | 1 | 2 | 3 | 4 | 5 | 6;
 
 export type ColorKey =
-  | 'violet'
-  | 'blue'
-  | 'teal'
+  | 'yellow'
+  | 'red'
+  | 'emerald'
   | 'green'
-  | 'amber'
   | 'orange'
+  | 'cyan'
+  | 'amber'
   | 'rose'
+  | 'purple'
+  | 'teal'
+  | 'blue'
+  | 'violet'
   | 'pink'
   | 'slate';
 

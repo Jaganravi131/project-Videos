@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   addDays,
+  formatDayMonth,
   diffDays,
   isValidKey,
   parseKey,
@@ -58,5 +59,14 @@ describe('date helpers', () => {
     expect(parseTime('24:00')).toBeNull();
     expect(parseTime('8:5')).toBeNull();
     expect(parseTime('morning')).toBeNull();
+  });
+
+  it('formats the header date with an ordinal', () => {
+    expect(formatDayMonth('2026-12-01')).toBe('1st Dec');
+    expect(formatDayMonth('2026-12-02')).toBe('2nd Dec');
+    expect(formatDayMonth('2026-12-03')).toBe('3rd Dec');
+    expect(formatDayMonth('2026-12-04')).toBe('4th Dec');
+    expect(formatDayMonth('2026-12-11')).toBe('11th Dec');
+    expect(formatDayMonth('2026-12-22')).toBe('22nd Dec');
   });
 });

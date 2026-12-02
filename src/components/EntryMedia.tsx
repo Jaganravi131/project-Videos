@@ -24,7 +24,7 @@ export function EntryMedia({ ids, onOpenImage }: EntryMediaProps) {
               type="button"
               onClick={() => onOpenImage(m.url)}
               aria-label="Open photo"
-              className="group aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700"
+              className="group aspect-square overflow-hidden rounded-xl bg-neutral-100 dark:bg-ink-700"
             >
               <img
                 src={m.url}
@@ -39,9 +39,9 @@ export function EntryMedia({ ids, onOpenImage }: EntryMediaProps) {
       {audio.map((m) => (
         <div
           key={m.id}
-          className="flex items-center gap-2 rounded-xl bg-slate-100 px-3 py-2 dark:bg-ink-700"
+          className="flex items-center gap-2 rounded-xl bg-neutral-100 px-3 py-2 dark:bg-ink-700"
         >
-          <Mic className="h-4 w-4 shrink-0 text-slate-400" aria-hidden="true" />
+          <Mic className="h-4 w-4 shrink-0 text-neutral-400" aria-hidden="true" />
           <audio controls src={m.url} className="h-8 w-full" preload="metadata" />
         </div>
       ))}

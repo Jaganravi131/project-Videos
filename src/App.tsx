@@ -24,7 +24,7 @@ function Loading() {
     <div className="flex min-h-screen items-center justify-center">
       <div className="flex flex-col items-center gap-3">
         <Logo size={48} />
-        <p className="text-sm text-slate-400">Loading…</p>
+        <p className="text-sm text-neutral-400">Loading…</p>
       </div>
     </div>
   );
@@ -35,8 +35,8 @@ function StorageError({ message, onRetry }: { message: string; onRetry: () => vo
     <div className="flex min-h-screen items-center justify-center p-6">
       <div className="card max-w-md space-y-3 p-6 text-center">
         <h1 className="text-base font-semibold">Habitly could not open its storage</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">{message}</p>
-        <p className="text-xs text-slate-400">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">{message}</p>
+        <p className="text-xs text-neutral-400">
           Private browsing or a blocked site-data setting can cause this.
         </p>
         <button type="button" className="btn-primary" onClick={onRetry}>

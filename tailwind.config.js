@@ -5,29 +5,33 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: ['"Inter Variable"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['"Fira Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
       },
       colors: {
         brand: {
-          50: '#eef2ff',
-          100: '#e0e7ff',
-          200: '#c7d2fe',
-          300: '#a5b4fc',
-          400: '#818cf8',
-          500: '#6366f1',
-          600: '#4f46e5',
-          700: '#4338ca',
-          800: '#3730a3',
-          900: '#312e81',
+          50: '#FFFBE6',
+          100: '#FFF4BF',
+          200: '#FFEA80',
+          300: '#FFE040',
+          400: '#FFD60A',
+          500: '#F5CB00',
+          600: '#D6B100',
+          700: '#8A7200',
+          800: '#4D4000',
+          900: '#2B2400',
         },
+        // TickOff-style dark surfaces: true black background, near-black cards.
         ink: {
-          900: '#0f1117',
-          800: '#181b25',
-          700: '#222634',
+          900: '#000000',
+          800: '#121212',
+          700: '#1E1E1E',
+          600: '#2A2A2A',
+          500: '#3A3A3A',
         },
+        paper: '#F5F5F5',
       },
       boxShadow: {
-        card: '0 1px 2px rgba(15, 23, 42, 0.06), 0 8px 24px -12px rgba(15, 23, 42, 0.18)',
+        card: '0 1px 2px rgba(0, 0, 0, 0.04)',
       },
     },
   },

@@ -14,6 +14,7 @@ import {
 } from '../lib/notifications';
 import { useStore } from '../lib/store';
 import type { HomeView, ThemeMode } from '../types';
+import { HabitIcon } from '../lib/icons';
 
 const THEMES: Array<{ value: ThemeMode; label: string }> = [
   { value: 'light', label: 'Light' },
@@ -51,7 +52,7 @@ function Segmented<T extends string | number>({
   return (
     <div>
       <span className="label">{label}</span>
-      <div className="flex rounded-xl bg-slate-100 p-1 dark:bg-ink-700" role="group" aria-label={label}>
+      <div className="flex rounded-xl bg-neutral-100 p-1 dark:bg-ink-700" role="group" aria-label={label}>
         {options.map((o) => (
           <button
             key={String(o.value)}
@@ -61,8 +62,8 @@ function Segmented<T extends string | number>({
             className={[
               'flex-1 rounded-lg px-3 py-2 text-sm font-medium transition',
               value === o.value
-                ? 'bg-white text-slate-900 shadow-sm dark:bg-ink-800 dark:text-slate-100'
-                : 'text-slate-500 hover:text-slate-700 dark:text-slate-400 dark:hover:text-slate-200',
+                ? 'bg-white text-neutral-900 shadow-sm dark:bg-ink-800 dark:text-neutral-100'
+                : 'text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200',
             ].join(' ')}
           >
             {o.label}
@@ -200,7 +201,7 @@ export default function SettingsPage() {
     <div className="space-y-5">
       <header>
         <h1 className="text-2xl font-bold tracking-tight">Settings</h1>
-        <p className="mt-1 text-sm text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
           Appearance, reminders and backups.
         </p>
       </header>
@@ -231,13 +232,13 @@ export default function SettingsPage() {
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="text-sm font-semibold">Reminders</h2>
-            <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+            <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
               Status: {permissionLabel[permission]}
             </p>
           </div>
-          <Bell className="h-5 w-5 text-slate-400" aria-hidden="true" />
+          <Bell className="h-5 w-5 text-neutral-400" aria-hidden="true" />
         </div>
-        <p className="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
           {isNative()
             ? 'Reminders are delivered by the Android alarm, even when the app is closed.'
             : 'In the browser, reminders appear while this tab is open. Install the app to your home screen for background notifications.'}
@@ -257,7 +258,7 @@ export default function SettingsPage() {
       <section className="card space-y-4 p-5">
         <div>
           <h2 className="text-sm font-semibold">Backup</h2>
-          <p className="mt-0.5 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+          <p className="mt-0.5 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
             There is no cloud account. Export a file to move your data to another device, or keep
             automatic snapshots on this one.
           </p>
@@ -290,21 +291,21 @@ export default function SettingsPage() {
           </button>
         </div>
 
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-neutral-400">
           {settings.lastBackupAt
             ? `Last backup: ${new Date(settings.lastBackupAt).toLocaleString()}`
             : 'No backup yet.'}
         </p>
 
         {backups.length > 0 && (
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 dark:divide-slate-800 dark:border-slate-800">
+          <ul className="divide-y divide-neutral-100 rounded-xl border border-neutral-100 dark:divide-neutral-800 dark:border-neutral-800">
             {backups.map((b) => (
               <li key={b.id} className="flex items-center justify-between gap-3 px-3.5 py-2.5">
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium">
                     {new Date(b.createdAt).toLocaleString()}
                   </p>
-                  <p className="text-xs text-slate-400">{formatBytes(b.bytes)}</p>
+                  <p className="text-xs text-neutral-400">{formatBytes(b.bytes)}</p>
                 </div>
                 <button
                   type="button"
@@ -324,16 +325,16 @@ export default function SettingsPage() {
       {habits.some((h) => h.archived) && (
         <section className="card space-y-3 p-5">
           <h2 className="text-sm font-semibold">Archived habits</h2>
-          <ul className="divide-y divide-slate-100 rounded-xl border border-slate-100 dark:divide-slate-800 dark:border-slate-800">
+          <ul className="divide-y divide-neutral-100 rounded-xl border border-neutral-100 dark:divide-neutral-800 dark:border-neutral-800">
             {habits
               .filter((h) => h.archived)
               .map((h) => (
                 <li key={h.id}>
                   <Link
                     to={`/habit/${h.id}`}
-                    className="flex items-center gap-3 px-3.5 py-2.5 text-sm hover:bg-slate-50 dark:hover:bg-ink-700"
+                    className="flex items-center gap-3 px-3.5 py-2.5 text-sm hover:bg-neutral-50 dark:hover:bg-ink-700"
                   >
-                    <span aria-hidden="true">{h.emoji}</span>
+                    <HabitIcon value={h.emoji} size={16} />
                     <span className="truncate font-medium">{h.name}</span>
                   </Link>
                 </li>
@@ -344,7 +345,7 @@ export default function SettingsPage() {
 
       <section className="card space-y-3 p-5">
         <h2 className="text-sm font-semibold">Data</h2>
-        <p className="text-xs text-slate-500 dark:text-slate-400">
+        <p className="text-xs text-neutral-500 dark:text-neutral-400">
           {habits.length} {habits.length === 1 ? 'habit' : 'habits'} and {entries.length}{' '}
           {entries.length === 1 ? 'journal entry' : 'journal entries'} stored on this device.
         </p>
@@ -361,7 +362,7 @@ export default function SettingsPage() {
 
       <section className="card p-5">
         <h2 className="text-sm font-semibold">About</h2>
-        <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
           Habitly 1.0.0. Everything you track stays on this device; nothing is uploaded. Export a
           backup before switching phones or clearing your browser data.
         </p>
@@ -375,12 +376,12 @@ export default function SettingsPage() {
       >
         {pendingImport && (
           <div className="space-y-4">
-            <p className="text-sm text-slate-600 dark:text-slate-300">
+            <p className="text-sm text-neutral-600 dark:text-neutral-300">
               This file has {pendingImport.data.habits.length} habits,{' '}
               {pendingImport.data.logs.length} logs and {pendingImport.data.entries.length} journal
               entries.
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400">
+            <p className="text-xs text-neutral-500 dark:text-neutral-400">
               Replace deletes what is on this device first. Merge keeps both and overwrites items
               with the same id.
             </p>

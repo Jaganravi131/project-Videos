@@ -13,7 +13,9 @@ import { requestNotificationPermission } from '../lib/notifications';
 import { useStore } from '../lib/store';
 import { useToast } from './Toast';
 import { Modal } from './Modal';
-import { ColorPicker, EmojiPicker } from './Pickers';
+import { ColorPicker, IconPicker } from './Pickers';
+import { DEFAULT_COLOR, colorHex, onColor } from '../lib/colors';
+import { DEFAULT_ICON, HabitIcon } from '../lib/icons';
 
 const DAY_LABELS: Array<{ day: Weekday; label: string }> = [
   { day: 1, label: 'M' },
@@ -49,8 +51,8 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
   const { push } = useToast();
 
   const [name, setName] = useState('');
-  const [emoji, setEmoji] = useState('✅');
-  const [color, setColor] = useState<ColorKey>('violet');
+  const [emoji, setEmoji] = useState(DEFAULT_ICON);
+  const [color, setColor] = useState<ColorKey>(DEFAULT_COLOR);
   const [type, setType] = useState<HabitType>('simple');
   const [target, setTarget] = useState(8);
   const [unit, setUnit] = useState('');
@@ -83,8 +85,8 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
       setNotes(habit.notes);
     } else {
       setName('');
-      setEmoji('✅');
-      setColor('violet');
+      setEmoji(DEFAULT_ICON);
+      setColor(DEFAULT_COLOR);
       setType('simple');
       setTarget(8);
       setUnit('');
@@ -180,12 +182,12 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
                 className={[
                   'rounded-xl border px-3 py-2.5 text-left transition',
                   type === t.value
-                    ? 'border-brand-500 bg-brand-50 dark:bg-brand-900/40'
-                    : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-ink-700',
+                    ? 'border-brand-400 bg-brand-400/15 dark:bg-brand-400/10'
+                    : 'border-neutral-200 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-ink-700',
                 ].join(' ')}
               >
                 <span className="block text-sm font-semibold">{t.label}</span>
-                <span className="mt-0.5 block text-[11px] leading-snug text-slate-500 dark:text-slate-400">
+                <span className="mt-0.5 block text-[11px] leading-snug text-neutral-500 dark:text-neutral-400">
                   {t.hint}
                 </span>
               </button>
@@ -234,7 +236,7 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
         )}
 
         {type === 'quit' && (
-          <p className="rounded-xl bg-slate-100 px-3.5 py-2.5 text-xs leading-relaxed text-slate-600 dark:bg-ink-700 dark:text-slate-300">
+          <p className="rounded-xl bg-neutral-100 px-3.5 py-2.5 text-xs leading-relaxed text-neutral-600 dark:bg-ink-700 dark:text-neutral-300">
             Your streak counts the days since the last slip. Mark a slip when it happens and the
             count starts again.
           </p>
@@ -252,8 +254,8 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
                 className={[
                   'rounded-xl border px-3 py-2 text-sm font-medium transition',
                   freqKind === kind
-                    ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200'
-                    : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-ink-700',
+                    ? 'border-brand-400 bg-brand-400/20 text-neutral-900 dark:bg-brand-400/15 dark:text-brand-300'
+                    : 'border-neutral-200 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-ink-700',
                 ].join(' ')}
               >
                 {kind === 'daily' ? 'Every day' : kind === 'weekdays' ? 'Chosen days' : 'Times a week'}
@@ -275,8 +277,8 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
                     className={[
                       'h-10 w-10 rounded-full text-sm font-semibold transition',
                       on
-                        ? 'bg-brand-600 text-white'
-                        : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-ink-700 dark:text-slate-300',
+                        ? 'bg-brand-400 text-black'
+                        : 'bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-ink-700 dark:text-neutral-300',
                     ].join(' ')}
                   >
                     {label}
@@ -323,8 +325,8 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
                 className={[
                   'rounded-xl border px-3 py-2 text-sm font-medium transition',
                   timeOfDay === t.value
-                    ? 'border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-900/40 dark:text-brand-200'
-                    : 'border-slate-200 hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-ink-700',
+                    ? 'border-brand-400 bg-brand-400/20 text-neutral-900 dark:bg-brand-400/15 dark:text-brand-300'
+                    : 'border-neutral-200 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:bg-ink-700',
                 ].join(' ')}
               >
                 {t.label}
@@ -344,7 +346,7 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
               onClick={() => setReminderOn((v) => !v)}
               className={[
                 'relative h-6 w-11 shrink-0 rounded-full transition',
-                reminderOn ? 'bg-brand-600' : 'bg-slate-300 dark:bg-slate-600',
+                reminderOn ? 'bg-brand-400' : 'bg-neutral-300 dark:bg-neutral-600',
               ].join(' ')}
             >
               <span
@@ -366,13 +368,22 @@ export function HabitForm({ open, habit, onClose }: HabitFormProps) {
         </div>
 
         <div>
-          <span className="label">Icon</span>
-          <EmojiPicker value={emoji} onChange={setEmoji} />
+          <span className="label">Colour</span>
+          <ColorPicker value={color} onChange={setColor} />
         </div>
 
         <div>
-          <span className="label">Colour</span>
-          <ColorPicker value={color} onChange={setColor} />
+          <div className="mb-1.5 flex items-center justify-between">
+            <span className="label mb-0">Icon</span>
+            <span
+              className="flex h-9 w-9 items-center justify-center rounded-xl"
+              style={{ backgroundColor: colorHex(color), color: onColor(colorHex(color)) }}
+              aria-hidden="true"
+            >
+              <HabitIcon value={emoji} size={18} />
+            </span>
+          </div>
+          <IconPicker value={emoji} onChange={setEmoji} color={colorHex(color)} />
         </div>
 
         <div>

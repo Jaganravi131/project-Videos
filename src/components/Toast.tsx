@@ -46,7 +46,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 ? 'bg-rose-600 text-white'
                 : t.kind === 'success'
                   ? 'bg-emerald-600 text-white'
-                  : 'bg-slate-900 text-white dark:bg-slate-100 dark:text-slate-900',
+                  : 'bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900',
             ].join(' ')}
           >
             {t.message}

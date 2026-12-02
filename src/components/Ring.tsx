@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { ACCENT } from '../lib/colors';
 
 interface RingProps {
   /** 0..1 */
@@ -10,7 +11,7 @@ interface RingProps {
   label?: string;
 }
 
-export function Ring({ value, size = 64, stroke = 6, color = '#6366f1', children, label }: RingProps) {
+export function Ring({ value, size = 64, stroke = 6, color = ACCENT, children, label }: RingProps) {
   const clamped = Math.max(0, Math.min(1, value));
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
@@ -30,7 +31,7 @@ export function Ring({ value, size = 64, stroke = 6, color = '#6366f1', children
           r={radius}
           fill="none"
           strokeWidth={stroke}
-          className="text-slate-200 dark:text-slate-700"
+          className="text-neutral-200 dark:text-ink-500"
           stroke="currentColor"
         />
         <circle

@@ -8,6 +8,7 @@ import { useStore, type NewMedia } from '../lib/store';
 import { AudioRecorder } from './AudioRecorder';
 import { Modal } from './Modal';
 import { useToast } from './Toast';
+import { textPrefix } from '../lib/icons';
 
 interface Pending {
   media: NewMedia;
@@ -17,10 +18,23 @@ interface Pending {
 interface EntryComposerProps {
   open: boolean;
   entry?: JournalEntry | null;
+  /** Pre-selects the linked habit for a new entry. */
+  habitId?: string | null;
+  /** Pre-fills the date for a new entry. */
+  date?: string;
+  /** Opens the photo picker as soon as the composer opens. */
+  pickPhoto?: boolean;
   onClose: () => void;
 }
 
-export function EntryComposer({ open, entry, onClose }: EntryComposerProps) {
+export function EntryComposer({
+  open,
+  entry,
+  habitId: presetHabit,
+  date: presetDate,
+  pickPhoto,
+  onClose,
+}: EntryComposerProps) {
   const { habits, addEntry, updateEntry } = useStore();
   const { push } = useToast();
 
@@ -53,11 +67,15 @@ export function EntryComposer({ open, entry, onClose }: EntryComposerProps) {
       setTime(entry.time);
     } else {
       setText('');
-      setHabitId('');
-      setDate(todayKey());
+      setHabitId(presetHabit ?? '');
+      setDate(presetDate ?? todayKey());
       setTime(currentTime());
+      if (pickPhoto) {
+        // Let the dialog mount first so the input exists.
+        window.setTimeout(() => fileInput.current?.click(), 50);
+      }
     }
-  }, [open, entry]);
+  }, [open, entry, presetHabit, presetDate, pickPhoto]);
 
   useEffect(
     () => () => {
@@ -170,7 +188,7 @@ export function EntryComposer({ open, entry, onClose }: EntryComposerProps) {
             <option value="">No habit</option>
             {habits.map((h) => (
               <option key={h.id} value={h.id}>
-                {h.emoji} {h.name}
+                {textPrefix(h.emoji)}{h.name}
               </option>
             ))}
           </select>
@@ -194,38 +212,38 @@ export function EntryComposer({ open, entry, onClose }: EntryComposerProps) {
         {(visibleExisting.length > 0 || pending.length > 0) && (
           <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {visibleExisting.map((m) => (
-              <div key={m.id} className="relative aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700">
+              <div key={m.id} className="relative aspect-square overflow-hidden rounded-xl bg-neutral-100 dark:bg-ink-700">
                 {m.kind === 'photo' ? (
                   <img src={m.url} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <Mic className="h-6 w-6 text-slate-400" />
+                    <Mic className="h-6 w-6 text-neutral-400" />
                   </div>
                 )}
                 <button
                   type="button"
                   aria-label="Remove attachment"
                   onClick={() => setRemoved((prev) => [...prev, m.id])}
-                  className="absolute right-1 top-1 rounded-full bg-slate-900/70 p-1 text-white"
+                  className="absolute right-1 top-1 rounded-full bg-neutral-900/70 p-1 text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>
               </div>
             ))}
             {pending.map((p) => (
-              <div key={p.url} className="relative aspect-square overflow-hidden rounded-xl bg-slate-100 dark:bg-ink-700">
+              <div key={p.url} className="relative aspect-square overflow-hidden rounded-xl bg-neutral-100 dark:bg-ink-700">
                 {p.media.kind === 'photo' ? (
                   <img src={p.url} alt="" className="h-full w-full object-cover" />
                 ) : (
                   <div className="flex h-full items-center justify-center">
-                    <Mic className="h-6 w-6 text-slate-400" />
+                    <Mic className="h-6 w-6 text-neutral-400" />
                   </div>
                 )}
                 <button
                   type="button"
                   aria-label="Remove attachment"
                   onClick={() => removePending(p.url)}
-                  className="absolute right-1 top-1 rounded-full bg-slate-900/70 p-1 text-white"
+                  className="absolute right-1 top-1 rounded-full bg-neutral-900/70 p-1 text-white"
                 >
                   <X className="h-3.5 w-3.5" />
                 </button>

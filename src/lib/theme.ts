@@ -12,7 +12,7 @@ export function useThemeEffect(mode: ThemeMode): void {
       document.documentElement.classList.toggle('dark', dark);
 
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', dark ? '#0F1117' : '#F6F7FB');
+      if (meta) meta.setAttribute('content', dark ? '#000000' : '#F5F5F5');
 
       const b = bridge();
       if (b) {
